@@ -43,6 +43,15 @@ class CyclicVariable:
     # Element Vector: 0-1 Wood, 2-3 Fire, 4-5 Earth, 6-7 Metal, 8-9 Water
     ELEMENT_VECTOR = ["Wood", "Wood", "Fire", "Fire", "Earth", "Earth", "Metal", "Metal", "Water", "Water"]
 
+    # Branch Element Vector: the WuXing of each branch, in branch
+    # order Zi..Hai. Zi Water, Chou Earth, Yin Wood, Mao Wood,
+    # Chen Earth, Si Fire, Wu Fire, Wei Earth, Shen Metal, You
+    # Metal, Xu Earth, Hai Water.
+    BRANCH_ELEMENT_VECTOR = [
+        "Water", "Earth", "Wood", "Wood", "Earth", "Fire",
+        "Fire", "Earth", "Metal", "Metal", "Earth", "Water",
+    ]
+
     # Stems longest first, computed once: "Ji" is a prefix of "Jia", so a
     # label split must try "Jia" before "Ji". Sorted here so parsing a
     # label does not sort the stem list again on every call.
@@ -235,6 +244,14 @@ class CyclicVariable:
         This is an O(1) vector lookup.
         """
         return self.ELEMENT_VECTOR[self.stem_index]
+
+    @property
+    def branch_element(self) -> str:
+        """
+        Derives the elemental attribute (WuXing) of the Branch.
+        This is an O(1) vector lookup.
+        """
+        return self.BRANCH_ELEMENT_VECTOR[self.branch_index]
 
     @property
     def na_yin(self) -> str:
@@ -475,6 +492,7 @@ class CyclicVariable:
             "stem": self.stem,
             "branch": self.branch,
             "element": self.element,
+            "branch_element": self.branch_element,
             "na_yin": self.na_yin,
             "na_yin_element": self.na_yin_element,
             "hidden_stems": list(self.hidden_stems),

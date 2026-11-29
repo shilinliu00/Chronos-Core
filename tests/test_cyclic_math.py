@@ -159,6 +159,21 @@ class TestLabels:
         assert CyclicVariable(6).element == "Metal"  # Geng
         assert CyclicVariable(8).element == "Water"  # Ren
 
+    def test_branch_element_lookup(self):
+        expected = [
+            "Water", "Earth", "Wood", "Wood", "Earth", "Fire",
+            "Fire", "Earth", "Metal", "Metal", "Earth", "Water",
+        ]
+        for branch_idx, element in enumerate(expected):
+            assert CyclicVariable(branch_idx).branch_element == element, branch_idx
+
+    def test_branch_element_tracks_branch_only(self):
+        # Jia-Zi and Bing-Zi share the Zi branch, so both are Water.
+        assert CyclicVariable(0).branch_element == "Water"
+        assert CyclicVariable(12).branch_element == "Water"
+        # Yi-Chou sits on the Chou branch, so it is Earth.
+        assert CyclicVariable(1).branch_element == "Earth"
+
 
 class TestRelations:
     def test_clash_is_180_degrees(self):
@@ -415,6 +430,7 @@ class TestIdentity:
             "stem": "Jia",
             "branch": "Zi",
             "element": "Wood",
+            "branch_element": "Water",
             "na_yin": "海中金",
             "na_yin_element": "Metal",
             "hidden_stems": ["Gui"],
