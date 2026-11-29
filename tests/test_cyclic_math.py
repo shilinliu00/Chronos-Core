@@ -251,6 +251,32 @@ class TestRelations:
                 x, y = CyclicVariable(a), CyclicVariable(b)
                 assert x.is_harmonizing(y) == y.is_harmonizing(x), (a, b)
 
+    def test_three_meetings(self):
+        # San Hui triads: (2,3,4), (5,6,7), (8,9,10), (11,0,1).
+        for group in [(2, 3, 4), (5, 6, 7), (8, 9, 10), (11, 0, 1)]:
+            for a in group:
+                for b in group:
+                    if a != b:
+                        assert CyclicVariable(a).is_meeting(
+                            CyclicVariable(b)
+                        ), (a, b)
+        assert not CyclicVariable(2).is_meeting(CyclicVariable(5))
+        assert not CyclicVariable(0).is_meeting(CyclicVariable(2))
+        assert not CyclicVariable(0).is_meeting(CyclicVariable(0))
+
+    def test_meeting_is_symmetric(self):
+        # Same modular check both ways, so the relation must read the
+        # same in either direction for every pair of branches.
+        for a in range(12):
+            for b in range(12):
+                x, y = CyclicVariable(a), CyclicVariable(b)
+                assert x.is_meeting(y) == y.is_meeting(x), (a, b)
+
+    def test_meeting_rejects_wrong_type(self):
+        for bad in (0, "JiaZi", None):
+            with pytest.raises(TypeError):
+                CyclicVariable(0).is_meeting(bad)
+
     def test_clash_and_combine_are_symmetric(self):
         # Both relations are defined on branch distance, so they must
         # read the same in either direction for every pair of branches.

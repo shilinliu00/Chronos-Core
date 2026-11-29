@@ -332,6 +332,29 @@ class CyclicVariable:
             and self.branch_index % 4 == other.branch_index % 4
         )
 
+    def is_meeting(self, other: 'CyclicVariable') -> bool:
+        """
+        Determines if there is a 'Three Meetings' (San Hui) relationship.
+
+        The four San Hui triads group three consecutive branches into
+        one season: Yin/Mao/Chen (Wood, spring), Si/Wu/Wei (Fire,
+        summer), Shen/You/Xu (Metal, autumn), Hai/Zi/Chou (Water,
+        winter). The triads are exactly the consecutive triples
+        starting at Yin (branch 2), so two distinct branches meet
+        when ((branch - 2) % 12) // 3 agrees for both. A branch
+        does not meet with itself.
+
+        :return: Boolean indicating a San Hui relationship.
+        :raises TypeError: If other is not a CyclicVariable.
+        """
+        if not isinstance(other, CyclicVariable):
+            raise TypeError("is_meeting expects a CyclicVariable")
+        return (
+            self.branch_index != other.branch_index
+            and ((self.branch_index - 2) % 12) // 3
+            == ((other.branch_index - 2) % 12) // 3
+        )
+
     def is_harming(self, other: 'CyclicVariable') -> bool:
         """
         Determines if there is a 'Six Harms' (Liu Hai) relationship.
