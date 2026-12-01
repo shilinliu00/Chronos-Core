@@ -31,6 +31,16 @@ SOLAR_TERMS = [
     ("DongZhi", "冬至"), ("XiaoHan", "小寒"), ("DaHan", "大寒"),
 ]
 
+# Name to canonical pair map, built once, so resolving a term name
+# does not scan the table and lowercase every name on each call.
+# English keys are lowercased for case insensitive matching and
+# Chinese keys match exactly; lowercasing is a no op for the
+# Chinese names, so one lookup covers both spellings.
+_TERM_NAME_INDEX = {
+    **{en.lower(): (en, cn) for en, cn in SOLAR_TERMS},
+    **{cn: (en, cn) for en, cn in SOLAR_TERMS},
+}
+
 
 def _solar_term_index(lon_degrees: float) -> int:
     """
@@ -249,10 +259,10 @@ def _resolve_term_name(term: str) -> tuple[str, str]:
     if not isinstance(term, str):
         raise TypeError("term name must be a string")
     cleaned = term.strip()
-    for en, cn in SOLAR_TERMS:
-        if cleaned.lower() == en.lower() or cleaned == cn:
-            return en, cn
-    raise ValueError(f"unknown solar term {term!r}")
+    pair = _TERM_NAME_INDEX.get(cleaned.lower())
+    if pair is None:
+        raise ValueError(f"unknown solar term {term!r}")
+    return pair
 
 
 def next_solar_term_named(dt: datetime, term: str) -> tuple[datetime, str, str]:
