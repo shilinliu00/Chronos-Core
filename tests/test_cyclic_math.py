@@ -360,6 +360,31 @@ class TestRelations:
         with pytest.raises(TypeError):
             CyclicVariable(0).ten_god("丙")
 
+    def test_five_stem_combinations(self):
+        # Wu He pairs: (Jia, Ji), (Yi, Geng), (Bing, Xin),
+        # (Ding, Ren), (Wu, Gui), i.e. stem indices (0, 5),
+        # (1, 6), (2, 7), (3, 8), (4, 9).
+        for a, b in [(0, 5), (1, 6), (2, 7), (3, 8), (4, 9)]:
+            assert CyclicVariable(a).is_stem_combining(CyclicVariable(b)), (a, b)
+            assert CyclicVariable(b).is_stem_combining(CyclicVariable(a)), (b, a)
+        # Exactly those five pairs combine, out of all hundred.
+        count = sum(
+            CyclicVariable(a).is_stem_combining(CyclicVariable(b))
+            for a in range(10) for b in range(10)
+        )
+        assert count == 10
+        # No stem combines with itself: distance 0 is not 5 mod 10.
+        for a in range(10):
+            assert not CyclicVariable(a).is_stem_combining(CyclicVariable(a))
+        # Neighbours and same element stems do not combine.
+        assert not CyclicVariable(0).is_stem_combining(CyclicVariable(1))
+        assert not CyclicVariable(0).is_stem_combining(CyclicVariable(2))
+
+    def test_stem_combining_rejects_wrong_type(self):
+        for bad in (0, "JiaZi", None):
+            with pytest.raises(TypeError):
+                CyclicVariable(0).is_stem_combining(bad)
+
 
 class TestArithmetic:
     def test_add_wraps_cycle(self):

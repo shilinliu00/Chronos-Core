@@ -446,6 +446,24 @@ class CyclicVariable:
         same, different = self._TEN_GOD_TABLE[rel]
         return same if same_polarity else different
 
+    def is_stem_combining(self, other: 'CyclicVariable') -> bool:
+        """
+        Determines if there is a 'Five Combination' (Wu He) relationship
+        between the two stems.
+
+        The five stem pairs are Jia/Ji, Yi/Geng, Bing/Xin, Ding/Ren
+        and Wu/Gui: yang stem i pairs with yin stem i + 5, so two
+        stems combine exactly when their indices differ by 5 mod 10.
+        A stem never combines with itself, and the relation is
+        symmetric. Judged by stem only, like ten_god.
+
+        :return: Boolean indicating a Wu He relationship.
+        :raises TypeError: If other is not a CyclicVariable.
+        """
+        if not isinstance(other, CyclicVariable):
+            raise TypeError("is_stem_combining expects a CyclicVariable")
+        return (self.stem_index - other.stem_index) % 10 == 5
+
     def __add__(self, other: int) -> 'CyclicVariable':
         """Supports temporal shifting (e.g., next year -> current + 1)."""
         if isinstance(other, bool):
