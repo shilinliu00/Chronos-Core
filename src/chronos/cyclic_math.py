@@ -4,7 +4,7 @@ Description: Implements Base-60 (Sexagenary) cyclic arithmetic and data structur
 This module handles the non-decimal temporal coordinates used in the engine.
 """
 
-from typing import Union, Dict, Any
+from typing import Union, Dict, Any, Optional
 
 class CyclicVariable:
     """
@@ -82,6 +82,12 @@ class CyclicVariable:
         2: ("偏财", "正财"),
         3: ("七杀", "正官"),
     }
+
+    # Five Combination (Wu He) transformation elements, keyed on
+    # the lower stem index of the pair: Jia/Ji turns to Earth,
+    # Yi/Geng to Metal, Bing/Xin to Water, Ding/Ren to Wood and
+    # Wu/Gui to Fire.
+    _STEM_COMBINATION_ELEMENTS = ("Earth", "Metal", "Water", "Wood", "Fire")
 
     # Three Punishments (San Xing) as directed branch pairs:
     # Zi/Mao punish each other; Yin penalizes Si, Si penalizes Shen,
@@ -463,6 +469,30 @@ class CyclicVariable:
         if not isinstance(other, CyclicVariable):
             raise TypeError("is_stem_combining expects a CyclicVariable")
         return (self.stem_index - other.stem_index) % 10 == 5
+
+    def stem_combination_element(self, other: 'CyclicVariable') -> Optional[str]:
+        """
+        Element the pair transforms into (Wu He Hua) when the two
+        stems combine, or None when they do not.
+
+        The classic transformation table: Jia/Ji turns to Earth,
+        Yi/Geng to Metal, Bing/Xin to Water, Ding/Ren to Wood and
+        Wu/Gui to Fire. Keyed on the lower stem index of the pair,
+        so the lookup reads the same from either side.
+
+        :return: "Earth", "Metal", "Water", "Wood" or "Fire" for a
+            combining pair, None otherwise.
+        :raises TypeError: If other is not a CyclicVariable.
+        """
+        if not isinstance(other, CyclicVariable):
+            raise TypeError(
+                "stem_combination_element expects a CyclicVariable"
+            )
+        if not self.is_stem_combining(other):
+            return None
+        return self._STEM_COMBINATION_ELEMENTS[
+            min(self.stem_index, other.stem_index)
+        ]
 
     def __add__(self, other: int) -> 'CyclicVariable':
         """Supports temporal shifting (e.g., next year -> current + 1)."""

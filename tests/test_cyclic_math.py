@@ -385,6 +385,36 @@ class TestRelations:
             with pytest.raises(TypeError):
                 CyclicVariable(0).is_stem_combining(bad)
 
+    def test_stem_combination_elements(self):
+        # Wu He Hua table: Jia/Ji Earth, Yi/Geng Metal, Bing/Xin
+        # Water, Ding/Ren Wood, Wu/Gui Fire.
+        expected = {
+            (0, 5): "Earth", (1, 6): "Metal", (2, 7): "Water",
+            (3, 8): "Wood", (4, 9): "Fire",
+        }
+        for (a, b), element in expected.items():
+            assert CyclicVariable(a).stem_combination_element(
+                CyclicVariable(b)
+            ) == element, (a, b)
+            assert CyclicVariable(b).stem_combination_element(
+                CyclicVariable(a)
+            ) == element, (b, a)
+        # Non combining pairs transform into nothing.
+        assert CyclicVariable(0).stem_combination_element(
+            CyclicVariable(1)
+        ) is None
+        assert CyclicVariable(0).stem_combination_element(
+            CyclicVariable(0)
+        ) is None
+        assert CyclicVariable(3).stem_combination_element(
+            CyclicVariable(7)
+        ) is None
+
+    def test_stem_combination_element_rejects_wrong_type(self):
+        for bad in (0, "JiaZi", None):
+            with pytest.raises(TypeError):
+                CyclicVariable(0).stem_combination_element(bad)
+
 
 class TestArithmetic:
     def test_add_wraps_cycle(self):
