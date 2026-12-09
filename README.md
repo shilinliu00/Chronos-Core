@@ -40,6 +40,7 @@ Temporal coordinates are modeled within a finite cyclic group $\mathbb{Z}_{60}$.
 * **Chinese label parsing:** `CyclicVariable.from_label_cn(label)` is the inverse of `str()`, turning a two character pillar label such as 甲子 back into its cycle index, and rejecting unknown characters and parity mismatched pairs. Surrounding whitespace is ignored.
 * **Pinyin label parsing:** `CyclicVariable.from_label_en(label)` is the inverse of `stem + branch`, turning a pinyin pillar label such as JiaZi back into its cycle index, and rejecting unknown stems, unknown branches, and parity mismatched pairs. Matching is case insensitive, so `jiazi` and `JIAZI` parse the same way, and surrounding whitespace is ignored. One space or hyphen may sit between stem and branch, so `Jia-Zi` and `Jia Zi` parse the same as `JiaZi`.
 * **Ten Gods (十神) layer:** `CyclicVariable.ten_god(other)` judges the classic ten-god relation between two stems from the five-element generation/overcoming cycles plus yin/yang polarity (e.g. 甲日见丙为食神, 甲日见庚为七杀).
+* **Five Stem Combinations (五合) layer:** `CyclicVariable.is_stem_combining(other)` checks whether two stems form a Wu He pair (Jia/Ji, Yi/Geng, Bing/Xin, Ding/Ren, Wu/Gui), which is exactly a stem index difference of 5 mod 10. `stem_combination_element(other)` gives the element the pair transforms into (Jia/Ji to Earth, Yi/Geng to Metal, Bing/Xin to Water, Ding/Ren to Wood, Wu/Gui to Fire), or None when the stems do not combine.
 * **Three Harmony (三合) layer:** `CyclicVariable.is_harmonizing(other)` checks whether two branches sit in the same San He triad (Zi/Chen/Shen, Chou/Si/You, Yin/Wu/Xu, Hai/Mao/Wei), which is exactly agreement mod 4 of the branch indices.
 * **Three Meetings (三会) layer:** `CyclicVariable.is_meeting(other)` checks whether two branches sit in the same San Hui triad (Yin/Mao/Chen, Si/Wu/Wei, Shen/You/Xu, Hai/Zi/Chou), the four seasonal triples starting at Yin, which is exactly agreement of ((branch − 2) mod 12) // 3.
 * **Branch element:** each pillar exposes the WuXing of its branch (`branch_element`, e.g. Zi is Water, Yin is Wood), serialized in `to_json()` alongside the stem element.
@@ -138,7 +139,7 @@ pip install -r requirements.txt
 PYTHONPATH=src pytest tests/ -q
 ```
 
-221 tests, 100% coverage. Day-pillar anchors are cross-checked against
+225 tests, 100% coverage. Day-pillar anchors are cross-checked against
 published perpetual calendars (万年历): `2024-01-01 = 甲子日`; the solar
 longitude kernel is validated against the true moments of the 2024 solar
 terms (max error 0.006°, ≈ 25 seconds of time); Equation-of-Time extrema
