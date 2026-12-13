@@ -99,6 +99,13 @@ class CyclicVariable:
         "Earth", "Earth", "Water", "Metal", "Fire", "Wood",
     )
 
+    # Three Harmony (San He) transformation elements, keyed on the
+    # branch index mod 4, which is exactly the triad each branch
+    # belongs to: Shen/Zi/Chen (0 mod 4) turns to Water, Si/You/Chou
+    # (1 mod 4) to Metal, Yin/Wu/Xu (2 mod 4) to Fire and
+    # Hai/Mao/Wei (3 mod 4) to Wood.
+    _HARMONY_ELEMENTS = ("Water", "Metal", "Fire", "Wood")
+
     # Three Punishments (San Xing) as directed branch pairs:
     # Zi/Mao punish each other; Yin penalizes Si, Si penalizes Shen,
     # Shen penalizes Yin; Chou penalizes Wei, Wei penalizes Xu, Xu
@@ -391,6 +398,29 @@ class CyclicVariable:
             self.branch_index != other.branch_index
             and self.branch_index % 4 == other.branch_index % 4
         )
+
+    def harmonizing_element(self, other: 'CyclicVariable') -> Optional[str]:
+        """
+        Element the triad transforms into (San He Hua) when the two
+        branches harmonize, or None when they do not.
+
+        The classic transformation table: Shen/Zi/Chen turns to
+        Water, Si/You/Chou to Metal, Yin/Wu/Xu to Fire and
+        Hai/Mao/Wei to Wood. The triads are the residue classes
+        mod 4 of the branch index, so the element is keyed on
+        branch_index % 4 and reads the same from either side. A
+        branch does not harmonize with itself, so pairing a branch
+        with itself gives None even though the triad has an element.
+
+        :return: "Water", "Metal", "Fire" or "Wood" for a
+            harmonizing pair, None otherwise.
+        :raises TypeError: If other is not a CyclicVariable.
+        """
+        if not isinstance(other, CyclicVariable):
+            raise TypeError("harmonizing_element expects a CyclicVariable")
+        if not self.is_harmonizing(other):
+            return None
+        return self._HARMONY_ELEMENTS[self.branch_index % 4]
 
     def is_meeting(self, other: 'CyclicVariable') -> bool:
         """
