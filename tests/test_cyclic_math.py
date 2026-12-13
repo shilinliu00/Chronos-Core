@@ -189,6 +189,31 @@ class TestRelations:
         assert not CyclicVariable(0).is_combining(CyclicVariable(2))
         assert not CyclicVariable(0).is_combining(CyclicVariable(6))
 
+    def test_six_combination_elements(self):
+        # Liu He Hua table: Zi/Chou Earth, Yin/Hai Wood, Mao/Xu
+        # Fire, Chen/You Metal, Si/Shen Water, Wu/Wei Earth.
+        pairs = [
+            (0, 1, "Earth"), (2, 11, "Wood"), (3, 10, "Fire"),
+            (4, 9, "Metal"), (5, 8, "Water"), (6, 7, "Earth"),
+        ]
+        for a, b, element in pairs:
+            x, y = CyclicVariable(a), CyclicVariable(b)
+            assert x.combining_element(y) == element, (a, b)
+            # Both members carry the same entry, so the element
+            # reads the same from either side.
+            assert y.combining_element(x) == element, (b, a)
+        # Branches that do not combine have no element, and no
+        # branch combines with itself.
+        assert CyclicVariable(0).combining_element(CyclicVariable(2)) is None
+        for a in range(12):
+            x = CyclicVariable(a)
+            assert x.combining_element(x) is None
+
+    def test_combining_element_rejects_wrong_type(self):
+        for bad in (0, "JiaZi", None):
+            with pytest.raises(TypeError):
+                CyclicVariable(0).combining_element(bad)
+
     def test_six_harms(self):
         # Liu Hai pairs: (0,7), (1,6), (2,5), (3,4), (8,11), (9,10).
         for a, b in [(0, 7), (1, 6), (2, 5), (3, 4), (8, 11), (9, 10)]:

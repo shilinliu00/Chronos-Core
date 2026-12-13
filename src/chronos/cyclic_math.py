@@ -89,6 +89,16 @@ class CyclicVariable:
     # Wu/Gui to Fire.
     _STEM_COMBINATION_ELEMENTS = ("Earth", "Metal", "Water", "Wood", "Fire")
 
+    # Six Combination (Liu He) transformation elements, one entry
+    # per branch in branch order Zi..Hai, so both members of a pair
+    # carry the same element: Zi/Chou turn to Earth, Yin/Hai to
+    # Wood, Mao/Xu to Fire, Chen/You to Metal, Si/Shen to Water
+    # and Wu/Wei to Earth.
+    _BRANCH_COMBINATION_ELEMENTS = (
+        "Earth", "Earth", "Wood", "Fire", "Metal", "Water",
+        "Earth", "Earth", "Water", "Metal", "Fire", "Wood",
+    )
+
     # Three Punishments (San Xing) as directed branch pairs:
     # Zi/Mao punish each other; Yin penalizes Si, Si penalizes Shen,
     # Shen penalizes Yin; Chou penalizes Wei, Wei penalizes Xu, Xu
@@ -339,6 +349,27 @@ class CyclicVariable:
         # Standard Liu He pairs: (0,1), (2,11), (3,10), (4,9), (5,8), (6,7)
         # Sum of indices is 1, 13, 25... -> (sum % 12) == 1
         return (self.branch_index + other.branch_index) % 12 == 1
+
+    def combining_element(self, other: 'CyclicVariable') -> Optional[str]:
+        """
+        Element the pair transforms into (Liu He Hua) when the two
+        branches combine, or None when they do not.
+
+        The classic transformation table: Zi/Chou turns to Earth,
+        Yin/Hai to Wood, Mao/Xu to Fire, Chen/You to Metal,
+        Si/Shen to Water and Wu/Wei to Earth. Both members of a
+        pair carry the same entry in the table, so the lookup
+        reads the same from either side.
+
+        :return: "Earth", "Wood", "Fire", "Metal" or "Water" for a
+            combining pair, None otherwise.
+        :raises TypeError: If other is not a CyclicVariable.
+        """
+        if not isinstance(other, CyclicVariable):
+            raise TypeError("combining_element expects a CyclicVariable")
+        if not self.is_combining(other):
+            return None
+        return self._BRANCH_COMBINATION_ELEMENTS[self.branch_index]
 
     def is_harmonizing(self, other: 'CyclicVariable') -> bool:
         """
