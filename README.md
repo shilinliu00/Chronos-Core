@@ -41,7 +41,8 @@ Temporal coordinates are modeled within a finite cyclic group $\mathbb{Z}_{60}$.
 * **Pinyin label parsing:** `CyclicVariable.from_label_en(label)` is the inverse of `stem + branch`, turning a pinyin pillar label such as JiaZi back into its cycle index, and rejecting unknown stems, unknown branches, and parity mismatched pairs. Matching is case insensitive, so `jiazi` and `JIAZI` parse the same way, and surrounding whitespace is ignored. One space or hyphen may sit between stem and branch, so `Jia-Zi` and `Jia Zi` parse the same as `JiaZi`.
 * **Ten Gods (十神) layer:** `CyclicVariable.ten_god(other)` judges the classic ten-god relation between two stems from the five-element generation/overcoming cycles plus yin/yang polarity (e.g. 甲日见丙为食神, 甲日见庚为七杀).
 * **Five Stem Combinations (五合) layer:** `CyclicVariable.is_stem_combining(other)` checks whether two stems form a Wu He pair (Jia/Ji, Yi/Geng, Bing/Xin, Ding/Ren, Wu/Gui), which is exactly a stem index difference of 5 mod 10. `stem_combination_element(other)` gives the element the pair transforms into (Jia/Ji to Earth, Yi/Geng to Metal, Bing/Xin to Water, Ding/Ren to Wood, Wu/Gui to Fire), or None when the stems do not combine.
-* **Three Harmony (三合) layer:** `CyclicVariable.is_harmonizing(other)` checks whether two branches sit in the same San He triad (Zi/Chen/Shen, Chou/Si/You, Yin/Wu/Xu, Hai/Mao/Wei), which is exactly agreement mod 4 of the branch indices.
+* **Six Combinations (六合) layer:** `CyclicVariable.is_combining(other)` checks whether two branches form a Liu He pair (Zi/Chou, Yin/Hai, Mao/Xu, Chen/You, Si/Shen, Wu/Wei), which is exactly a branch index sum of 1 mod 12. `combining_element(other)` gives the element the pair transforms into (Zi/Chou to Earth, Yin/Hai to Wood, Mao/Xu to Fire, Chen/You to Metal, Si/Shen to Water, Wu/Wei to Earth), or None when the branches do not combine.
+* **Three Harmony (三合) layer:** `CyclicVariable.is_harmonizing(other)` checks whether two branches sit in the same San He triad (Zi/Chen/Shen, Chou/Si/You, Yin/Wu/Xu, Hai/Mao/Wei), which is exactly agreement mod 4 of the branch indices. `harmonizing_element(other)` gives the element the triad transforms into (Shen/Zi/Chen to Water, Si/You/Chou to Metal, Yin/Wu/Xu to Fire, Hai/Mao/Wei to Wood), or None when the branches do not harmonize.
 * **Three Meetings (三会) layer:** `CyclicVariable.is_meeting(other)` checks whether two branches sit in the same San Hui triad (Yin/Mao/Chen, Si/Wu/Wei, Shen/You/Xu, Hai/Zi/Chou), the four seasonal triples starting at Yin, which is exactly agreement of ((branch − 2) mod 12) // 3.
 * **Branch element:** each pillar exposes the WuXing of its branch (`branch_element`, e.g. Zi is Water, Yin is Wood), serialized in `to_json()` alongside the stem element.
 * **Six Harms (六害) layer:** `CyclicVariable.is_harming(other)` checks whether two branches form a Liu Hai pair (Zi/Wei, Chou/Wu, Yin/Si, Mao/Chen, Shen/Hai, You/Xu), which is exactly a branch index sum of 7 mod 12.
@@ -139,7 +140,7 @@ pip install -r requirements.txt
 PYTHONPATH=src pytest tests/ -q
 ```
 
-225 tests, 100% coverage. Day-pillar anchors are cross-checked against
+229 tests, 100% coverage. Day-pillar anchors are cross-checked against
 published perpetual calendars (万年历): `2024-01-01 = 甲子日`; the solar
 longitude kernel is validated against the true moments of the 2024 solar
 terms (max error 0.006°, ≈ 25 seconds of time); Equation-of-Time extrema
