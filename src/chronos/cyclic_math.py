@@ -586,6 +586,27 @@ class CyclicVariable:
             min(self.stem_index, other.stem_index)
         ]
 
+    def is_stem_clashing(self, other: 'CyclicVariable') -> bool:
+        """
+        Determines if there is a 'Stem Clash' (Tian Gan Chong)
+        relationship between the two stems.
+
+        The four clashing pairs are Jia/Geng, Yi/Xin, Bing/Ren and
+        Ding/Gui: a stem clashes with the one six places later in
+        the stem order, so two stems clash exactly when their
+        indices differ by 6. The Earth stems Wu and Ji sit in the
+        middle and clash with nothing, which the difference rule
+        gives for free: no stem index is 6 away from 4 or 5. A
+        stem never clashes with itself, and the relation is
+        symmetric. Judged by stem only, like is_stem_combining.
+
+        :return: Boolean indicating a stem clash.
+        :raises TypeError: If other is not a CyclicVariable.
+        """
+        if not isinstance(other, CyclicVariable):
+            raise TypeError("is_stem_clashing expects a CyclicVariable")
+        return abs(self.stem_index - other.stem_index) == 6
+
     def __add__(self, other: int) -> 'CyclicVariable':
         """Supports temporal shifting (e.g., next year -> current + 1)."""
         if isinstance(other, bool):

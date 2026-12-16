@@ -495,6 +495,33 @@ class TestRelations:
             with pytest.raises(TypeError):
                 CyclicVariable(0).stem_combination_element(bad)
 
+    def test_stem_clashes(self):
+        # Tian Gan Chong pairs: (Jia, Geng), (Yi, Xin), (Bing, Ren),
+        # (Ding, Gui), i.e. stem indices (0, 6), (1, 7), (2, 8),
+        # (3, 9).
+        for a, b in [(0, 6), (1, 7), (2, 8), (3, 9)]:
+            assert CyclicVariable(a).is_stem_clashing(CyclicVariable(b)), (a, b)
+            assert CyclicVariable(b).is_stem_clashing(CyclicVariable(a)), (b, a)
+        # Exactly those four pairs clash, out of all hundred. In
+        # particular the Earth stems Wu and Ji clash with nothing.
+        count = sum(
+            CyclicVariable(a).is_stem_clashing(CyclicVariable(b))
+            for a in range(10) for b in range(10)
+        )
+        assert count == 8
+        for a in range(10):
+            assert not CyclicVariable(4).is_stem_clashing(CyclicVariable(a))
+            assert not CyclicVariable(5).is_stem_clashing(CyclicVariable(a))
+            assert not CyclicVariable(a).is_stem_clashing(CyclicVariable(a))
+        # Combining partners and neighbours do not clash.
+        assert not CyclicVariable(0).is_stem_clashing(CyclicVariable(5))
+        assert not CyclicVariable(0).is_stem_clashing(CyclicVariable(1))
+
+    def test_stem_clashing_rejects_wrong_type(self):
+        for bad in (0, "JiaZi", None):
+            with pytest.raises(TypeError):
+                CyclicVariable(0).is_stem_clashing(bad)
+
 
 class TestArithmetic:
     def test_add_wraps_cycle(self):
