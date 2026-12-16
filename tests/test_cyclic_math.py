@@ -344,6 +344,34 @@ class TestRelations:
             with pytest.raises(TypeError):
                 CyclicVariable(0).is_meeting(bad)
 
+    def test_three_meeting_elements(self):
+        # San Hui Hua table: Yin/Mao/Chen Wood, Si/Wu/Wei Fire,
+        # Shen/You/Xu Metal, Hai/Zi/Chou Water. Every distinct pair
+        # in a triad reports the triad element from either side.
+        triads = [
+            ((2, 3, 4), "Wood"), ((5, 6, 7), "Fire"),
+            ((8, 9, 10), "Metal"), ((11, 0, 1), "Water"),
+        ]
+        for group, element in triads:
+            for a in group:
+                for b in group:
+                    if a != b:
+                        assert CyclicVariable(a).meeting_element(
+                            CyclicVariable(b)
+                        ) == element, (a, b)
+        # Branches from different triads have no element, and a
+        # branch paired with itself gives None.
+        assert CyclicVariable(2).meeting_element(CyclicVariable(5)) is None
+        assert CyclicVariable(0).meeting_element(CyclicVariable(2)) is None
+        for a in range(12):
+            x = CyclicVariable(a)
+            assert x.meeting_element(x) is None
+
+    def test_meeting_element_rejects_wrong_type(self):
+        for bad in (0, "JiaZi", None):
+            with pytest.raises(TypeError):
+                CyclicVariable(0).meeting_element(bad)
+
     def test_clash_and_combine_are_symmetric(self):
         # Both relations are defined on branch distance, so they must
         # read the same in either direction for every pair of branches.

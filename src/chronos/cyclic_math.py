@@ -106,6 +106,13 @@ class CyclicVariable:
     # Hai/Mao/Wei (3 mod 4) to Wood.
     _HARMONY_ELEMENTS = ("Water", "Metal", "Fire", "Wood")
 
+    # Three Meetings (San Hui) transformation elements, keyed on
+    # ((branch - 2) % 12) // 3, which is exactly the seasonal triad
+    # each branch belongs to: Yin/Mao/Chen (0) turns to Wood,
+    # Si/Wu/Wei (1) to Fire, Shen/You/Xu (2) to Metal and
+    # Hai/Zi/Chou (3) to Water.
+    _MEETING_ELEMENTS = ("Wood", "Fire", "Metal", "Water")
+
     # Three Punishments (San Xing) as directed branch pairs:
     # Zi/Mao punish each other; Yin penalizes Si, Si penalizes Shen,
     # Shen penalizes Yin; Chou penalizes Wei, Wei penalizes Xu, Xu
@@ -444,6 +451,30 @@ class CyclicVariable:
             and ((self.branch_index - 2) % 12) // 3
             == ((other.branch_index - 2) % 12) // 3
         )
+
+    def meeting_element(self, other: 'CyclicVariable') -> Optional[str]:
+        """
+        Element the triad transforms into (San Hui Hua) when the two
+        branches meet, or None when they do not.
+
+        The classic transformation table: Yin/Mao/Chen turns to
+        Wood, Si/Wu/Wei to Fire, Shen/You/Xu to Metal and
+        Hai/Zi/Chou to Water. The triads are the consecutive triples
+        starting at Yin, so the element is keyed on
+        ((branch_index - 2) % 12) // 3 and reads the same from
+        either side. A branch does not meet with itself, so pairing
+        a branch with itself gives None even though the triad has
+        an element.
+
+        :return: "Wood", "Fire", "Metal" or "Water" for a meeting
+            pair, None otherwise.
+        :raises TypeError: If other is not a CyclicVariable.
+        """
+        if not isinstance(other, CyclicVariable):
+            raise TypeError("meeting_element expects a CyclicVariable")
+        if not self.is_meeting(other):
+            return None
+        return self._MEETING_ELEMENTS[((self.branch_index - 2) % 12) // 3]
 
     def is_harming(self, other: 'CyclicVariable') -> bool:
         """
