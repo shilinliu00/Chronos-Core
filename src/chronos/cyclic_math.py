@@ -298,6 +298,22 @@ class CyclicVariable:
         return self.BRANCH_ELEMENT_VECTOR[self.branch_index]
 
     @property
+    def polarity(self) -> str:
+        """
+        Yin or Yang polarity of the pillar, e.g. JiaZi is Yang
+        and YiChou is Yin.
+
+        Even stem indices are Yang (Jia, Bing, Wu, Geng, Ren) and
+        odd ones are Yin, and the same holds for branches (Zi,
+        Yin, Chen, Wu, Shen, Xu are Yang). A valid pillar always
+        pairs a stem and branch of the same parity, which is the
+        parity of the cycle index itself, so one value describes
+        both halves of the pillar. This is the polarity ten_god
+        judges by, exposed for callers that need it directly.
+        """
+        return "Yang" if self._index % 2 == 0 else "Yin"
+
+    @property
     def na_yin(self) -> str:
         """
         NaYin (纳音) name of the pillar, e.g. "海中金".

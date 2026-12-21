@@ -174,6 +174,22 @@ class TestLabels:
         # Yi-Chou sits on the Chou branch, so it is Earth.
         assert CyclicVariable(1).branch_element == "Earth"
 
+    def test_polarity_lookup(self):
+        assert CyclicVariable(0).polarity == "Yang"   # JiaZi
+        assert CyclicVariable(1).polarity == "Yin"    # YiChou
+        assert CyclicVariable(2).polarity == "Yang"   # BingYin
+        assert CyclicVariable(59).polarity == "Yin"   # GuiHai
+
+    def test_polarity_alternates_over_the_cycle(self):
+        # Stem and branch parity always agree in a valid pillar,
+        # so polarity is exactly the parity of the index and the
+        # cycle splits evenly into Yang and Yin pillars.
+        polarities = [CyclicVariable(i).polarity for i in range(60)]
+        assert polarities.count("Yang") == 30
+        assert polarities.count("Yin") == 30
+        for i, polarity in enumerate(polarities):
+            assert polarity == ("Yang" if i % 2 == 0 else "Yin"), i
+
 
 class TestRelations:
     def test_clash_is_180_degrees(self):
