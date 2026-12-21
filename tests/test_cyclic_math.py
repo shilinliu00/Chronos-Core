@@ -522,6 +522,40 @@ class TestRelations:
             with pytest.raises(TypeError):
                 CyclicVariable(0).is_stem_clashing(bad)
 
+    def test_six_breaks(self):
+        # Liu Po pairs: Zi/You, Chou/Chen, Yin/Hai, Mao/Wu,
+        # Si/Shen, Wei/Xu, i.e. branch indices (0, 9), (1, 4),
+        # (2, 11), (3, 6), (5, 8), (7, 10).
+        for a, b in [(0, 9), (1, 4), (2, 11), (3, 6), (5, 8), (7, 10)]:
+            assert CyclicVariable(a).is_breaking(CyclicVariable(b)), (a, b)
+            assert CyclicVariable(b).is_breaking(CyclicVariable(a)), (b, a)
+        # Exactly those six pairs break, out of all branch pairs.
+        count = sum(
+            CyclicVariable(a).is_breaking(CyclicVariable(b))
+            for a in range(12) for b in range(12)
+        )
+        assert count == 12
+        for a in range(12):
+            assert not CyclicVariable(a).is_breaking(CyclicVariable(a))
+        # Three apart is not enough on its own: Zi/Mao penalize
+        # and Zi/Wu clash, and neither pair breaks.
+        assert not CyclicVariable(0).is_breaking(CyclicVariable(3))
+        assert not CyclicVariable(0).is_breaking(CyclicVariable(6))
+        # Yin/Hai and Si/Shen combine and break at the same time.
+        assert CyclicVariable(2).is_combining(CyclicVariable(11))
+        assert CyclicVariable(5).is_combining(CyclicVariable(8))
+
+    def test_breaking_is_symmetric(self):
+        for a in range(12):
+            for b in range(12):
+                x, y = CyclicVariable(a), CyclicVariable(b)
+                assert x.is_breaking(y) == y.is_breaking(x), (a, b)
+
+    def test_breaking_rejects_wrong_type(self):
+        for bad in (0, "JiaZi", None):
+            with pytest.raises(TypeError):
+                CyclicVariable(0).is_breaking(bad)
+
 
 class TestArithmetic:
     def test_add_wraps_cycle(self):

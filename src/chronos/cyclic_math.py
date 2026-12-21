@@ -124,6 +124,14 @@ class CyclicVariable:
         (4, 4), (6, 6), (9, 9), (11, 11),
     })
 
+    # Six Breaks (Liu Po) partner of each branch, in branch order
+    # Zi..Hai: Zi breaks with You, Chou with Chen, Yin with Hai,
+    # Mao with Wu, Si with Shen and Wei with Xu. Unlike the other
+    # branch relations this is not a single modular rule, since
+    # every break pair sits three places apart but only half of
+    # those pairs break, so the partner is tabled directly.
+    _BREAKING_PARTNERS = (9, 4, 11, 6, 1, 8, 3, 10, 5, 0, 7, 2)
+
     def __init__(self, index: int):
         """
         Creates a variable from a raw position in Z_60.
@@ -512,6 +520,27 @@ class CyclicVariable:
         if not isinstance(other, CyclicVariable):
             raise TypeError("is_penalizing expects a CyclicVariable")
         return (self.branch_index, other.branch_index) in self._PENALIZING_PAIRS
+
+    def is_breaking(self, other: 'CyclicVariable') -> bool:
+        """
+        Determines if there is a 'Six Breaks' (Liu Po) relationship.
+
+        The six break pairs are Zi/You, Chou/Chen, Yin/Hai, Mao/Wu,
+        Si/Shen and Wei/Xu. Each pair sits three places apart in
+        the branch order, but only half of the three apart pairs
+        break (Zi/Mao, for instance, penalize instead), so the
+        partner of each branch is looked up in a table rather
+        than derived from the distance. Two of the pairs, Yin/Hai
+        and Si/Shen, also combine, which the classic texts note
+        as combining with a break inside it. No branch breaks
+        with itself, and the relation is symmetric.
+
+        :return: Boolean indicating a Six Breaks relationship.
+        :raises TypeError: If other is not a CyclicVariable.
+        """
+        if not isinstance(other, CyclicVariable):
+            raise TypeError("is_breaking expects a CyclicVariable")
+        return self._BREAKING_PARTNERS[self.branch_index] == other.branch_index
 
     def ten_god(self, other: 'CyclicVariable') -> str:
         """
