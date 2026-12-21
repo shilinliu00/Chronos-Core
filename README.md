@@ -46,8 +46,10 @@ Temporal coordinates are modeled within a finite cyclic group $\mathbb{Z}_{60}$.
 * **Three Meetings (三会) layer:** `CyclicVariable.is_meeting(other)` checks whether two branches sit in the same San Hui triad (Yin/Mao/Chen, Si/Wu/Wei, Shen/You/Xu, Hai/Zi/Chou), the four seasonal triples starting at Yin, which is exactly agreement of ((branch − 2) mod 12) // 3. `meeting_element(other)` gives the element the triad transforms into (Yin/Mao/Chen to Wood, Si/Wu/Wei to Fire, Shen/You/Xu to Metal, Hai/Zi/Chou to Water), or None when the branches do not meet.
 * **Stem Clash (天干相冲) layer:** `CyclicVariable.is_stem_clashing(other)` checks whether two stems form a clashing pair (Jia/Geng, Yi/Xin, Bing/Ren, Ding/Gui), which is exactly a stem index difference of 6; the Earth stems Wu and Ji clash with nothing.
 * **Branch element:** each pillar exposes the WuXing of its branch (`branch_element`, e.g. Zi is Water, Yin is Wood), serialized in `to_json()` alongside the stem element.
+* **Polarity:** each pillar exposes its Yin or Yang polarity (`polarity`, e.g. JiaZi is Yang, YiChou is Yin). Stem and branch parity always agree in a valid pillar, so the parity of the cycle index gives both.
 * **Six Harms (六害) layer:** `CyclicVariable.is_harming(other)` checks whether two branches form a Liu Hai pair (Zi/Wei, Chou/Wu, Yin/Si, Mao/Chen, Shen/Hai, You/Xu), which is exactly a branch index sum of 7 mod 12.
 * **Three Punishments (三刑) layer:** `CyclicVariable.is_penalizing(other)` checks whether this branch penalizes the other in the San Xing relation. Unlike the other branch relations it is directed: Yin penalizes Si, Si penalizes Shen, Shen penalizes Yin, and likewise Chou, Wei and Xu in turn; Zi and Mao punish each other, and Chen, Wu, You and Hai punish themselves.
+* **Six Breaks (六破) layer:** `CyclicVariable.is_breaking(other)` checks whether two branches form a Liu Po pair (Zi/You, Chou/Chen, Yin/Hai, Mao/Wu, Si/Shen, Wei/Xu). Every break pair sits three places apart but only half of those pairs break, so the partner is tabled rather than derived from distance; Yin/Hai and Si/Shen combine and break at the same time.
 * **NaYin (纳音) layer:** each pillar exposes its classical NaYin name and element (30 attributes over the 60 pillars), serialized in `to_json()`.
 * **Hidden Stems (藏干) layer:** each pillar exposes the stems stored inside its branch, main qi (本气) first — e.g. Zi hides only Gui, Chou hides Ji, Gui and Xin. Available as `hidden_stems` and `hidden_stems_cn`, and serialized in `to_json()`.
 * **JSON round trip:** `CyclicVariable.from_json(pillar.to_json())` rebuilds the same pillar; a `label_cn` that disagrees with the index is rejected.
@@ -141,7 +143,7 @@ pip install -r requirements.txt
 PYTHONPATH=src pytest tests/ -q
 ```
 
-233 tests, 100% coverage. Day-pillar anchors are cross-checked against
+238 tests, 100% coverage. Day-pillar anchors are cross-checked against
 published perpetual calendars (万年历): `2024-01-01 = 甲子日`; the solar
 longitude kernel is validated against the true moments of the 2024 solar
 terms (max error 0.006°, ≈ 25 seconds of time); Equation-of-Time extrema
