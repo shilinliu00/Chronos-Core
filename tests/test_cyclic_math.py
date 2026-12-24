@@ -190,6 +190,33 @@ class TestLabels:
         for i, polarity in enumerate(polarities):
             assert polarity == ("Yang" if i % 2 == 0 else "Yin"), i
 
+    def test_void_branches_for_each_decade(self):
+        # Classic Kong Wang table, one pair per Jia decade:
+        # JiaZi voids Xu/Hai, JiaXu Shen/You, JiaShen Wu/Wei,
+        # JiaWu Chen/Si, JiaChen Yin/Mao, JiaYin Zi/Chou.
+        expected = [
+            ("Xu", "Hai"), ("Shen", "You"), ("Wu", "Wei"),
+            ("Chen", "Si"), ("Yin", "Mao"), ("Zi", "Chou"),
+        ]
+        for decade, void in enumerate(expected):
+            opening = CyclicVariable(decade * 10)
+            assert opening.void_branches == void, decade
+
+    def test_void_branches_chinese_names(self):
+        assert CyclicVariable(0).void_branches_cn == ("戌", "亥")
+        assert CyclicVariable(10).void_branches_cn == ("申", "酉")
+        assert CyclicVariable(50).void_branches_cn == ("子", "丑")
+
+    def test_void_branches_shared_within_a_decade(self):
+        # All ten pillars of a decade void the same pair, and no
+        # pillar voids its own branch.
+        for decade in range(6):
+            void = CyclicVariable(decade * 10).void_branches
+            for offset in range(10):
+                pillar = CyclicVariable(decade * 10 + offset)
+                assert pillar.void_branches == void, pillar.index
+                assert pillar.branch not in void, pillar.index
+
 
 class TestRelations:
     def test_clash_is_180_degrees(self):

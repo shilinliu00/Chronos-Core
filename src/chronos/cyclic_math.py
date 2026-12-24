@@ -314,6 +314,48 @@ class CyclicVariable:
         return "Yang" if self._index % 2 == 0 else "Yin"
 
     @property
+    def _void_branch_indices(self) -> tuple[int, int]:
+        """
+        Branch indices void (Kong Wang) for this pillar's decade.
+
+        The cycle splits into six decades (Xun) of ten pillars,
+        each starting on a Jia stem. Ten stems over twelve
+        branches leave two branches unused in every decade, and
+        those two are void: the JiaZi decade runs Zi through You
+        and voids Xu and Hai, the JiaXu decade voids Shen and
+        You, and so on. The decade starts at index minus stem
+        index, so the void pair sits ten and eleven branches past
+        the decade's opening branch.
+        """
+        opening_branch = (self._index - self.stem_index) % 12
+        return (
+            (opening_branch + 10) % 12,
+            (opening_branch + 11) % 12,
+        )
+
+    @property
+    def void_branches(self) -> tuple[str, str]:
+        """
+        Void branches (空亡) of the pillar's decade, in branch order.
+
+        For example every pillar from JiaZi through GuiYou voids
+        Xu and Hai, while the next decade, JiaXu through GuiWei,
+        voids Shen and You. The pair depends on the decade alone,
+        so all ten pillars in a decade report the same void
+        branches, and a pillar's own branch is never void.
+        """
+        return tuple(
+            self.BRANCHES[i] for i in self._void_branch_indices
+        )
+
+    @property
+    def void_branches_cn(self) -> tuple[str, str]:
+        """Chinese characters of the pillar's void branches, same order."""
+        return tuple(
+            self.BRANCHES_CN[i] for i in self._void_branch_indices
+        )
+
+    @property
     def na_yin(self) -> str:
         """
         NaYin (纳音) name of the pillar, e.g. "海中金".
