@@ -670,12 +670,22 @@ class TestIdentity:
             "branch": "Zi",
             "element": "Wood",
             "branch_element": "Water",
+            "polarity": "Yang",
+            "void_branches": ["Xu", "Hai"],
+            "void_branches_cn": ["戌", "亥"],
             "na_yin": "海中金",
             "na_yin_element": "Metal",
             "hidden_stems": ["Gui"],
             "hidden_stems_cn": ["癸"],
             "label_cn": "甲子",
         }
+
+    def test_to_json_polarity_and_void_track_pillar(self):
+        # Yi-Chou is Yin and sits in the JiaZi decade; Gui-Hai is
+        # Yin and closes the JiaYin decade, voiding Zi and Chou.
+        assert CyclicVariable(1).to_json()["polarity"] == "Yin"
+        assert CyclicVariable(59).to_json()["void_branches"] == ["Zi", "Chou"]
+        assert CyclicVariable(59).to_json()["void_branches_cn"] == ["子", "丑"]
 
     def test_to_json_hidden_stems_track_branch(self):
         # Yi-Chou hides Ji, Gui, Xin; Gui-Hai hides Ren, Jia.
